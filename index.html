@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sketch A Quarium</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #e8f6fc; color: #12394c; }
+    header, main { max-width: 1000px; margin: auto; padding: 1.2rem; }
+    h1 { margin-bottom: .3rem; }
+    #camera-panel { display: flex; align-items: center; gap: 1.5rem; background: #12394c; color: white; padding: 1rem; border-radius: 12px; }
+    video { width: 60%; max-height: 320px; background: black; border-radius: 8px; }
+    button { font: inherit; padding: .7rem 1rem; border-radius: 8px; border: 1px solid #147399; cursor: pointer; background: white; color: #12394c; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button:focus-visible { outline: 3px solid #e5ac00; outline-offset: 3px; }
+    #activate-btn { background: #07678f; color: white; }
+    #slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; padding: 0; list-style: none; }
+    .slot { padding: 1rem; text-align: center; background: white; border: 2px dashed #8bbbd0; border-radius: 12px; min-height: 210px; }
+    .slot img { width: 100%; height: 120px; object-fit: contain; display: block; margin: .5rem 0; }
+    .slot p { min-height: 120px; display: grid; place-items: center; margin: .5rem 0; }
+    #status { min-height: 3em; }
+    #connection { color: #a12918; }
+    @media (max-width: 650px) { #camera-panel { flex-direction: column; } video { width: 100%; } #slots { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+<link rel="stylesheet" href="/static/game.css"></head>
+<body>
+  <header><h1>Sketch A Quarium</h1><p>Color your fish. Scan it. Gather four friends!</p><small id="mode"></small></header>
+  <main>
+    <section id="camera-panel" aria-label="Scan your fish">
+      <video id="video" autoplay playsinline muted></video>
+      <div><button id="capture-btn" disabled>Scan my fish</button><p id="status" role="status">Starting camera…</p></div>
+    </section>
+    <section aria-labelledby="queue-heading">
+      <h2 id="queue-heading">Fish queue · <span id="count">0 / 4</span></h2>
+      <p id="queue-status" role="status">Connecting to the queue…</p>
+      <p id="connection" role="alert"></p>
+      <ol id="slots"></ol>
+      <button id="activate-btn" disabled>Activate game</button>
+      <button id="new-round-btn" hidden>Start a new round</button>
+      <p>Name your fish, then dodge the sharks together!</p>
+    </section>
+  </main>
+<section id="adventure" hidden aria-label="Shark dodge game">
+<div class="game-top"><span class="eyebrow">SKETCH A QUARIUM / OCEAN ADVENTURE</span><div class="game-actions"><button id="music-btn" aria-pressed="true">Music on ♪</button><button id="pause-btn">Pause</button></div></div>
+  <div id="sea"><div id="scenery" aria-hidden="true"><div id="reef-strip"><img src="/static/reef-glossy.png" alt=""><img src="/static/reef-glossy.png" alt=""><img src="/static/reef-glossy.png" alt=""><img src="/static/reef-glossy.png" alt=""></div><div id="light-rays"></div><div id="ocean-bubbles"></div></div><div id="coins"></div><div id="swimmers"></div><div id="sharks"></div><div id="jellyfish"></div><div id="hud"><span id="survivors"></span><span id="distance"></span><span id="level"></span></div><div id="scoreboard" aria-label="Player scores"></div>
+  <div id="game-overlay"><p class="eyebrow" id="overlay-kicker">LET’S MAKE A SPLASH</p><h2 id="overlay-title">Your ocean adventure awaits!</h2><p id="overlay-copy">Turn your motor to swim up and down. Dodge the sharks and jellyfish, and collect coins!</p><div id="final-scores" hidden></div><button id="play-btn">Let’s swim →</button><button id="heaven-btn" hidden>Go to Fish Heaven</button><button id="again-btn" hidden>Swim again →</button><button id="group-btn" hidden>New group of fish</button><button id="camera-btn" hidden>Back to camera</button></div></div>
+<div class="controller-panel"><div><strong>Make a splash, turn a motor.</strong><p>Always swimming forward · Clockwise ↑ · Counterclockwise ↓</p></div><label>Controls <select id="control-mode"><option value="keyboard">Keyboard practice</option><option value="motor">SPIKE Prime motors</option></select></label><span id="hub-status" role="status">Keyboard ready</span><div id="player-controls"></div><p class="hint">SPIKE: run hub_controls.py on all four hubs, with one motor in port F of each. Close the SPIKE app, then connect each player’s hub below. Keyboard pairs (up / down): W / S · R / F · I / K · ↑ / ↓.</p></div></section>
+<script src="/static/spikeble.js"></script><audio id="ocean-music" src="/static/ocean-adventure.wav" loop preload="none"></audio><script src="/static/game-rules.js"></script><script src="/static/game.js"></script><canvas id="canvas" hidden></canvas>
+  <script>
+    const MAX_PHOTO_WIDTH = 1024;
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const captureBtn = document.getElementById("capture-btn");
+    const activateBtn = document.getElementById("activate-btn");
+    const newRoundBtn = document.getElementById("new-round-btn");
+    const statusText = document.getElementById("status");
+    const slots = document.getElementById("slots");
+    let state = null, busy = false, connected = false;
+    let lastRoster = ""; const nameDrafts = new Map();
+
+    function updateControls() {
+      captureBtn.disabled = busy || !connected || !video.videoWidth || !state ||
+        !!state.game || state.fish.length + state.pending >= state.capacity;
+      activateBtn.disabled = busy || !connected || !state?.ready;
+      newRoundBtn.hidden = !state?.game;
+      newRoundBtn.disabled = busy || !connected;
+      slots.querySelectorAll("button").forEach(button => button.disabled = busy || !connected);
+    }
+
+    function renderQueue(next) {
+      state = next;
+      document.getElementById("count").textContent = `${state.fish.length} / ${state.capacity}`;
+      document.getElementById("queue-status").textContent = state.game
+        ? "Game activated! Your four fish are assigned to players 1–4."
+        : state.ready ? "All four fish are ready! Press Activate game."
+        : `${state.capacity - state.fish.length - state.pending} open slots` +
+          (state.pending ? ` · ${state.pending} fish being prepared…` : " · Scan your fish to join.");
+      // Keep buttons stable during polling so keyboard focus is not lost.
+      const roster = JSON.stringify([state.fish.map(fish => fish.id), state.pending, state.game?.id]);
+      if (roster !== lastRoster) {
+        lastRoster = roster;
+        slots.replaceChildren();
+        for (let i = 0; i < state.capacity; i++) {
+          const slot = document.createElement("li");
+          slot.className = "slot";
+          const label = document.createElement("strong");
+          label.textContent = `Player ${i + 1}`;
+          slot.appendChild(label);
+          const fish = state.fish[i];
+          if (fish) {
+            const nameLabel = document.createElement("label"); nameLabel.textContent = "Put your name here!";
+            const input = document.createElement("input"); input.maxLength = 24; input.placeholder = "Put your name here!";
+            input.value = nameDrafts.get(fish.id) ?? fish.name ?? ""; input.dataset.fishId = fish.id; input.disabled = !!state.game;
+            input.setAttribute("aria-label", "Name for player " + (i + 1)); input.oninput = () => nameDrafts.set(fish.id, input.value);
+            nameLabel.append(input); slot.append(nameLabel);
+            if (!state.game) { const save = document.createElement("button"); save.textContent = "Save name";
+              save.onclick = () => saveName(fish.id, input.value); slot.append(save);
+              input.onkeydown = e => { if (e.key === "Enter") saveName(fish.id, input.value); }; }
+            const img = document.createElement("img");
+            img.src = fish.image;
+            img.alt = `Fish for player ${i + 1}`;
+            slot.appendChild(img);
+            if (!state.game) {
+              const remove = document.createElement("button");
+              remove.textContent = "Remove";
+              remove.setAttribute("aria-label", `Remove player ${i + 1}'s fish`);
+              remove.onclick = () => changeQueue(`/api/queue/${fish.id}`, "DELETE");
+              slot.appendChild(remove);
+            }
+          } else {
+            const empty = document.createElement("p");
+            empty.textContent = i < state.fish.length + state.pending ? "Preparing fish…" : "Waiting for a fish";
+            slot.appendChild(empty);
+          }
+          slots.appendChild(slot);
+        }
+      }
+      slots.querySelectorAll("input").forEach(input => {
+        const fish = state.fish.find(f => f.id === input.dataset.fishId);
+        if (fish && document.activeElement !== input && !nameDrafts.has(fish.id)) input.value = fish.name || "";
+      }); window.aquarium.sync(state.game);
+      window.sketchAQuariumGame = state.game;
+      updateControls();
+    }
+
+    async function api(url, options) {
+      const response = await fetch(url, { cache: "no-store", ...options });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Server error");
+      return result;
+    }
+
+    async function refreshQueue() {
+      try {
+        const next = await api("/api/queue");
+        connected = true;
+        document.getElementById("connection").textContent = "";
+        renderQueue(next);
+      } catch (err) {
+        connected = false;
+        document.getElementById("connection").textContent = "Cannot reach the queue. Check the Python server; reconnecting…";
+        updateControls();
+      }
+    }
+
+    async function saveName(id, name) {
+      if (busy) return; busy = true; updateControls();
+      try { const next = await api('/api/queue/' + id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name})});
+        if (nameDrafts.get(id) === name) nameDrafts.delete(id); renderQueue(next); statusText.textContent = 'Name saved!';
+      } catch(err) { statusText.textContent = err.message; } finally { busy = false; updateControls(); }
+    }
+    async function changeQueue(url, method) {
+      if (busy) return;
+      busy = true;
+      updateControls();
+      try {
+        if (url.endsWith('/activate')) {
+          for (const [id,name] of nameDrafts) await api('/api/queue/' + id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name})}); nameDrafts.clear();
+        } renderQueue(await api(url, { method }));
+        statusText.textContent = state.game ? "Your team is ready!" : "Hold up your next fish and scan it.";
+      } catch (err) {
+        statusText.textContent = err.message;
+      } finally {
+        await refreshQueue();
+        busy = false;
+        updateControls();
+      }
+    }
+
+    async function startCamera() {
+      if (location.protocol === "file:") {
+        statusText.textContent = "Open http://localhost:8000 through the Python server (see README).";
+        return;
+      }
+      try {
+        video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true });
+        statusText.textContent = "Hold your fish drawing up to the camera, then scan it.";
+      } catch (err) {
+        statusText.textContent = "Could not open the camera: " + err.message + ". Allow camera access and reload to retry.";
+      }
+      updateControls();
+    }
+
+    function captureFrame() {
+      const scale = Math.min(1, MAX_PHOTO_WIDTH / video.videoWidth);
+      canvas.width = video.videoWidth * scale;
+      canvas.height = video.videoHeight * scale;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.9);
+    }
+
+    async function makeFish() {
+      if (captureBtn.disabled) return;
+      busy = true;
+      updateControls();
+      statusText.textContent = "Preparing your fish… This can take 20+ seconds.";
+      try {
+        await api("/api/make-fish", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: captureFrame() }),
+        });
+        statusText.textContent = "Your fish joined the queue!";
+      } catch (err) {
+        statusText.textContent = "Could not add your fish: " + err.message;
+      } finally {
+        await refreshQueue();
+        busy = false;
+        updateControls();
+      }
+    }
+
+    captureBtn.addEventListener("click", makeFish);
+    activateBtn.addEventListener("click", () => changeQueue("/api/game/activate", "POST"));
+    newRoundBtn.addEventListener("click", () => changeQueue("/api/game/new-round", "POST"));
+    document.getElementById('group-btn').onclick = () => changeQueue('/api/game/new-round','POST');
+    video.addEventListener("loadeddata", updateControls);
+    startCamera();
+    // Sequential polling avoids stale, overlapping queue snapshots.
+    async function pollQueue() {
+      if (!busy) await refreshQueue();
+      setTimeout(pollQueue, 1500);
+    }
+    pollQueue();
+    api("/api/status").then(s => {
+      document.getElementById("mode").textContent = s.mock
+        ? "Practice mode: use a dark drawing on plain white paper." : "AI fish cutout enabled";
+    }).catch(() => {});
+  </script>
+</body>
+</html>

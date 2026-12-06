@@ -1,0 +1,44 @@
+[hidden]{display:none!important}body{background:#effaf7;color:#174b52}button{border-radius:22px;font-weight:650}input,select{font:inherit;max-width:100%;padding:.55rem;border:1px solid #9ac9c6;border-radius:9px;color:#174b52;background:#fff}.slot label{display:block;font-size:.8rem;margin:.7rem 0}.slot input{width:100%;margin-top:.35rem}.slot button{font-size:.8rem;margin:.2rem}#adventure{max-width:1500px;margin:auto;padding:16px}.game-top{display:flex;justify-content:space-between;align-items:center;padding:4px 12px 16px}.eyebrow{font-size:11px;font-weight:750;letter-spacing:3px}#sea{position:relative;height:min(70vh,800px);min-height:360px;overflow:hidden;border-radius:20px;background:#85d4d1 url('/static/ocean.svg') center/100% 100%;box-shadow:0 12px 45px #235d5b18}#hud{position:absolute;inset:18px 25px auto;display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:650;z-index:2}.swimmer{position:absolute;transform:translate(-50%,-50%);width:8%;height:10%;z-index:3;text-align:center}.swimmer img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #174b5218)}.swimmer span{position:absolute;bottom:115%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(9px,1.2vw,16px);background:#eaffefbd;padding:3px 8px;border-radius:12px}.shark{position:absolute;width:12%;height:15%;object-fit:contain;transform:translate(-50%,-50%)}#game-overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px;background:#a6e4dfc9;backdrop-filter:blur(3px)}#game-overlay h2{font-size:clamp(27px,4vw,49px);letter-spacing:-1.6px;margin:12px 0}#game-overlay p:not(.eyebrow){max-width:600px;line-height:1.7}#game-overlay button{background:#ffe484;border:0;box-shadow:0 5px #d2b95e66;padding:15px 30px;font-size:19px;margin:10px}#game-overlay #group-btn{background:white;font-size:14px;box-shadow:none}#sea.heaven{background:#cbeaf3 url('/static/heaven.svg') center/cover}#sea.heaven #game-overlay{background:transparent;backdrop-filter:none;justify-content:flex-start;padding-top:8%}#sea.heaven .swimmer:after{content:'◯';position:absolute;top:-70%;left:40%;color:#e9b630;font-size:30px;transform:scaleY(.35)}#sea.heaven #hud{display:none}.controller-panel{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:22px 10px}.controller-panel p{margin:6px 0}.controller-panel>div:first-child{margin-right:auto}#player-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}.motor-card{background:white;border:1px solid #d3e8df;border-radius:12px;padding:12px;font-size:12px}.motor-card strong{display:block;margin-bottom:10px}.hint{font-size:12px;line-height:1.7;color:#52777b}#hub-status{font-size:13px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d69a00;outline-offset:3px}@media(max-width:650px){#adventure{padding:8px}#sea{min-height:420px;height:65vh}#player-controls{grid-template-columns:repeat(2,1fr)}#hud{font-size:10px;inset:15px 10px auto}.eyebrow{letter-spacing:1px;font-size:9px}.swimmer{width:12%}.shark{width:17%}#game-overlay{padding:18px}#game-overlay h2{letter-spacing:-.7px}}
+
+#sea.heaven{min-height:560px}#sea.heaven #game-overlay{padding-top:35px}#sea.heaven #game-overlay h2{font-size:clamp(27px,3vw,42px)}
+
+#sea.heaven .swimmer:after{top:-105%}
+/* Glossy ocean pass: the children's captured drawings remain exactly their own. */
+#sea{background:#06b5cc;isolation:isolate;border:3px solid #d5ffff;box-shadow:0 14px 35px #00617b28,inset 0 1px 0 white}
+#scenery{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+#reef-strip{position:absolute;inset:0 auto 0 0;width:400%;height:100%;display:flex;will-change:transform}
+#reef-strip img{width:25%;height:100%;object-fit:fill;flex:none}
+#reef-strip img:nth-child(even){transform:scaleX(-1)}
+#light-rays{position:absolute;inset:-15%;background:repeating-linear-gradient(108deg,transparent 0 12%,#dcffff18 14% 17%,transparent 20% 31%);mix-blend-mode:screen;will-change:transform}
+.ocean-bubble{position:absolute;border:1.5px solid #d8ffffb3;border-radius:50%;background:radial-gradient(ellipse at 30% 22%,#fff 0 8%,#fff0 13%),radial-gradient(ellipse at 40% 30%,#ceffff55,#48a6ec0d 60%,#aaffff88);box-shadow:inset -2px -2px 3px #e0ffff77,0 1px 3px #006a8d22}
+#hud{color:#12395c;background:#e9ffffd9;border:1px solid #fff;border-radius:18px;padding:9px 16px;box-shadow:0 3px 0 #09677f22;backdrop-filter:blur(8px);inset:12px 18px auto}
+.swimmer img{filter:drop-shadow(0 2px 0 white) drop-shadow(0 5px 3px #01385540)}
+.swimmer span{border:1px solid white;background:linear-gradient(#fff,#d4f9ff);color:#12395c;box-shadow:0 2px 0 #005e7933;font-weight:650}
+.shark{filter:drop-shadow(0 5px 4px #023e6540);z-index:2}
+#game-overlay{background:linear-gradient(#b4eff0e6,#abebedb3);backdrop-filter:blur(4px)}
+#game-overlay button{background:linear-gradient(#fff7b8 0,#ffe67e 42%,#ffc84d);border:2px solid #fff7c8;color:#24455d;box-shadow:0 5px 0 #b8863180,0 8px 18px #446c5626}
+#game-overlay #group-btn{background:linear-gradient(white,#dcf7fa);border-color:white}
+.game-actions{display:flex;gap:8px}.game-actions button{font-size:13px;white-space:nowrap;background:linear-gradient(white,#d7f7ff);border-color:#a7dae8;box-shadow:0 3px 0 #1e769519}
+#sea.heaven #scenery{display:none}
+#sea.heaven{border-color:white}
+#sea.is-playing .swimmer img{animation:swim-fin .7s ease-in-out infinite alternate}
+@keyframes swim-fin{from{transform:scaleX(.96)}to{transform:scaleX(1.04)}}
+@media(prefers-reduced-motion:reduce){#sea.is-playing .swimmer img{animation:none}#light-rays,.ocean-bubble{display:none}}
+@media(max-width:650px){.game-top{align-items:flex-start;gap:10px}.game-top>.eyebrow{max-width:45%;line-height:1.7}.game-actions{gap:4px}.game-actions button{padding:8px 10px;font-size:11px}#hud{padding:7px 10px;inset:10px 8px auto}.swimmer span{font-size:9px;padding:3px 5px}}
+
+/* A fixed 1200 × 600 playfield keeps art and hitboxes the same at every window size.
+   Smaller windows scroll to show it instead of stretching the game. */
+#adventure{width:1240px;max-width:none;margin:0 auto;overflow:visible}
+@media(max-width:1240px){#adventure{margin-left:0;margin-right:0}}
+#sea,#sea.heaven{width:1200px;height:600px;min-height:600px;max-height:600px;background-size:1200px 600px}
+.swimmer{width:96px;height:60px}
+.shark{width:144px;height:90px}
+.jellyfish{position:absolute;width:82px;height:92px;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 4px #39275a55);z-index:2}
+.coin{position:absolute;width:38px;height:38px;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px #744f1355);z-index:1}
+.swimmer span{font-size:13px}
+#scoreboard{position:absolute;top:62px;right:18px;z-index:4;display:grid;grid-template-columns:repeat(2,max-content);gap:5px 12px;font-size:12px;font-weight:700;color:#12395c}
+#scoreboard span{background:#e9ffffdc;border:1px solid white;border-radius:12px;padding:4px 8px}
+#scoreboard .caught{opacity:.6}
+#sea.heaven #scoreboard{display:none}
+#final-scores{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:8px;max-width:560px;width:100%;margin:8px 0 16px}
+#final-scores span{background:#edffffec;border:1px solid white;border-radius:12px;padding:8px;font-weight:700;color:#12395c}

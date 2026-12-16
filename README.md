@@ -1,4 +1,5 @@
 # Sketch A Quarium
+## Shout out to Khang, Michael, Jack, and Dr.E for help on this project! ##
 
 Turn a fish drawing into a playable character in an ocean adventure. Photograph a drawing with your webcam, give the fish a name, and swim solo or with up to three friends while collecting coins and dodging sharks and jellyfish.
 

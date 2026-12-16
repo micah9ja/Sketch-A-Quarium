@@ -1,0 +1,36 @@
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.*
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local project notes and original README
+README.local.md
+PROJECT_CONTEXT*
+PROJECT CONTEXT*
+AGENTS.md
+.agents/
+.codex/
+
+# Reference images and local editor files
+ref*.png
+ref*.PNG
+ref*.jpg
+ref*.jpeg
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

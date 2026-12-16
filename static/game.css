@@ -1,0 +1,632 @@
+[hidden]{display:none!important}.slot label{display:block;font-size:.8rem;margin:.7rem 0}.slot input{width:100%;margin-top:.35rem}.slot button{font-size:.8rem;margin:.2rem}#adventure{max-width:1500px;margin:auto;padding:16px}.game-top{display:flex;justify-content:space-between;align-items:center;padding:4px 12px 16px}.eyebrow{font-size:11px;font-weight:750;letter-spacing:3px}#sea{position:relative;height:min(70vh,800px);min-height:360px;overflow:hidden;border-radius:20px;background:#85d4d1 url('/static/ocean.svg') center/100% 100%;box-shadow:0 12px 45px #235d5b18}#hud{position:absolute;inset:18px 25px auto;display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:650;z-index:2}.swimmer{position:absolute;transform:translate(-50%,-50%);width:8%;height:10%;z-index:3;text-align:center}.swimmer img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #174b5218)}.swimmer span{position:absolute;bottom:115%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(9px,1.2vw,16px);background:#eaffefbd;padding:3px 8px;border-radius:12px}.shark{position:absolute;width:12%;height:15%;object-fit:contain;transform:translate(-50%,-50%)}#game-overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px;background:#a6e4dfc9;backdrop-filter:blur(3px)}#game-overlay h2{font-size:clamp(27px,4vw,49px);letter-spacing:-1.6px;margin:12px 0}#game-overlay p:not(.eyebrow){max-width:600px;line-height:1.7}.controller-panel{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:22px 10px}.controller-panel p{margin:6px 0}.controller-panel>div:first-child{margin-right:auto}#player-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}.motor-card{background:white;border:1px solid #d3e8df;border-radius:12px;padding:12px;font-size:12px}.motor-card strong{display:block;margin-bottom:10px}.hint{font-size:12px;line-height:1.7;color:#52777b}#hub-status{font-size:13px}@media(max-width:650px){#adventure{padding:8px}#sea{min-height:420px;height:65vh}#player-controls{grid-template-columns:repeat(2,1fr)}#hud{font-size:10px;inset:15px 10px auto}.eyebrow{letter-spacing:1px;font-size:9px}.swimmer{width:12%}.shark{width:17%}#game-overlay{padding:18px}#game-overlay h2{letter-spacing:-.7px}}
+
+/* Glossy ocean pass: the children's captured drawings remain exactly their own. */
+#sea{background:#06b5cc;isolation:isolate;border:3px solid #d5ffff;box-shadow:0 14px 35px #00617b28,inset 0 1px 0 white}
+#scenery{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+#reef-strip{position:absolute;inset:0 auto 0 0;width:400%;height:100%;display:flex;will-change:transform}
+#reef-strip img{width:25%;height:100%;object-fit:fill;flex:none}
+#reef-strip img:nth-child(even){transform:scaleX(-1)}
+#light-rays{position:absolute;inset:-15%;background:repeating-linear-gradient(108deg,transparent 0 12%,#dcffff18 14% 17%,transparent 20% 31%);mix-blend-mode:screen;will-change:transform}
+.ocean-bubble{position:absolute;border:1.5px solid #d8ffffb3;border-radius:50%;background:radial-gradient(ellipse at 30% 22%,#fff 0 8%,#fff0 13%),radial-gradient(ellipse at 40% 30%,#ceffff55,#48a6ec0d 60%,#aaffff88);box-shadow:inset -2px -2px 3px #e0ffff77,0 1px 3px #006a8d22}
+#hud{color:#12395c;background:#e9ffffd9;border:1px solid #fff;border-radius:18px;padding:9px 16px;box-shadow:0 3px 0 #09677f22;backdrop-filter:blur(8px);inset:12px 18px auto}
+.swimmer img{filter:drop-shadow(0 2px 0 white) drop-shadow(0 5px 3px #01385540)}
+.swimmer span{border:1px solid white;background:linear-gradient(#fff,#d4f9ff);color:#12395c;box-shadow:0 2px 0 #005e7933;font-weight:650}
+.shark{filter:drop-shadow(0 5px 4px #023e6540);z-index:2}
+#game-overlay{background:linear-gradient(#b4eff0e6,#abebedb3);backdrop-filter:blur(4px)}
+
+
+.game-actions{display:flex;gap:8px}.game-actions button{font-size:13px;white-space:nowrap}
+
+#sea.is-playing .swimmer img{animation:swim-fin .7s ease-in-out infinite alternate}
+@keyframes swim-fin{from{transform:scaleX(.96)}to{transform:scaleX(1.04)}}
+@media(prefers-reduced-motion:reduce){#sea.is-playing .swimmer img{animation:none}#light-rays,.ocean-bubble{display:none}}
+@media(max-width:650px){.game-top{align-items:flex-start;gap:10px}.game-top>.eyebrow{max-width:45%;line-height:1.7}.game-actions{gap:4px}.game-actions button{padding:8px 10px;font-size:11px}#hud{padding:7px 10px;inset:10px 8px auto}.swimmer span{font-size:9px;padding:3px 5px}}
+
+/* A fixed 1200 × 600 playfield keeps art and hitboxes the same at every window size.
+   Smaller windows scroll to show it instead of stretching the game. */
+#adventure{width:1240px;max-width:none;margin:0 auto;overflow:visible}
+@media(max-width:1240px){#adventure{margin-left:0;margin-right:0}}
+#sea{width:1200px;height:600px;min-height:600px;max-height:600px;background-size:1200px 600px}
+.swimmer{width:96px;height:60px}
+.shark{width:144px;height:90px}
+.jellyfish{position:absolute;width:82px;height:92px;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 4px #39275a55);z-index:2}
+.coin{position:absolute;width:38px;height:38px;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px #744f1355);z-index:1}
+.swimmer span{font-size:13px}
+#scoreboard{position:absolute;top:62px;right:18px;z-index:4;display:grid;grid-template-columns:repeat(2,max-content);gap:5px 12px;font-size:12px;font-weight:700;color:#12395c}
+#scoreboard span{background:#e9ffffdc;border:1px solid white;border-radius:12px;padding:4px 8px}
+#scoreboard .caught{opacity:.6}
+
+#final-scores{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:8px;max-width:560px;width:100%;margin:8px 0 16px}
+#final-scores span{background:#edffffec;border:1px solid white;border-radius:12px;padding:8px;font-weight:700;color:#12395c}
+
+/* The post-game aquarium uses the donor's blue water and colored rank lanes. */
+#sea.heaven {
+  border-color: #9de4ff;
+  background: linear-gradient(168deg, transparent 95%, #d99852 95%),
+              linear-gradient(#036fa8, #0369a1 52%, #082f49);
+}
+#sea.heaven :is(#scenery, #hud, #scoreboard, #swimmers, #sharks, #jellyfish, #coins, #overlay-kicker) {
+  display: none;
+}
+#sea.heaven #game-overlay {
+  display: block;
+  padding: 24px 36px;
+  background: transparent;
+  backdrop-filter: none;
+  color: #fff;
+}
+#sea.heaven #overlay-title { margin: 0 0 6px; font-size: 40px; }
+#sea.heaven #overlay-copy { max-width: none; margin: 0 0 8px; }
+#sea.heaven #game-overlay :is(button, #leaderboard-link) { position: relative; z-index: 2; margin: 6px; padding: 10px 24px; font-size: 16px; }
+.action-link { display: inline-block; text-decoration: none; }
+
+#game-overlay #leaderboard-save-status { margin: 4px auto; font-size: 14px; }
+
+#heaven-lanes {
+  list-style: none;
+  display: grid;
+  grid-auto-rows: 86px;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+}
+#heaven-lanes li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid #a5def489;
+  border-radius: 12px;
+  background: #a9dcfa24;
+}
+#heaven-lanes li:nth-child(1) { border-color: #facc15; background: #facc1530; }
+#heaven-lanes li:nth-child(2) { background: #e2e8f02b; }
+#heaven-lanes li:nth-child(3) { background: #fb923c26; }
+.heaven-rank {
+  position: relative;
+  z-index: 1;
+  width: 248px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #082f49;
+  font-weight: 700;
+  text-align: left;
+}
+#heaven-lanes li:first-child .heaven-rank { background: #fde047; color: #082f49; }
+.fish-score-tag {
+  padding: 4px 10px;
+  border: 1px solid #d3f4ff;
+  border-radius: 12px;
+  background: #e9ffff;
+  color: #12395c;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.heaven-swimmer {
+  position: absolute;
+  top: 65%;
+  left: 55%;
+  width: 105px;
+  height: 50px;
+  transform: translate(-50%, -50%);
+  animation: heaven-swim 13s ease-in-out infinite;
+}
+.heaven-swimmer .fish-score-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: max-content;
+  max-width: 224px;
+  transform: translateX(-50%);
+}
+.heaven-fish-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: heaven-turn 13s linear infinite;
+}
+#heaven-lanes li:nth-child(even) .heaven-swimmer,
+#heaven-lanes li:nth-child(even) .heaven-fish-image { animation-delay: -4s; }
+.heaven-champion-arrival {
+  animation: heaven-arrive 1.4s ease-out both, heaven-swim 13s ease-in-out 1.4s infinite;
+}
+.heaven-champion-arrival .heaven-fish-image { animation-delay: 1.4s; }
+.heaven-hawk {
+  position: absolute;
+  width: 148px;
+  left: 50%;
+  bottom: 69%;
+  animation: heaven-hawk-exit 2.5s ease-in-out both;
+}
+.heaven-champion-arrival::after {
+  content: '';
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 2px;
+  box-shadow: -45px -24px #facc15, 35px -32px #fb7185, -29px 27px #67e8f9,
+              54px 20px #facc15, 5px -44px white, 18px 35px #6ee7b7;
+  animation: heaven-confetti .7s ease-out 1.25s both;
+}
+@keyframes heaven-swim {
+  0%, 100% { left: 55%; }
+  25% { left: 87%; }
+  75% { left: 37%; }
+}
+@keyframes heaven-turn {
+  0%, 24%, 76%, 100% { transform: scaleX(1); }
+  26%, 74% { transform: scaleX(-1); }
+}
+@keyframes heaven-arrive {
+  from { left: 27%; transform: translate(-50%, -320%); }
+  to { left: 55%; transform: translate(-50%, -50%); }
+}
+@keyframes heaven-hawk-exit {
+  0%, 56% { transform: translateX(-50%); }
+  100% { transform: translate(410px, -240px); visibility: hidden; }
+}
+@keyframes heaven-confetti {
+  from { transform: scale(.45); opacity: 0; }
+  25% { opacity: 1; }
+  to { transform: translateY(8px) scale(1.25); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heaven-swimmer, .heaven-fish-image { animation: none; }
+  .heaven-hawk, .heaven-champion-arrival::after { display: none; }
+}
+
+.leaderboard-page {
+  min-height: 100vh;
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #fff;
+  background: radial-gradient(ellipse at 15% 0, #104951, transparent 55%), #062638;
+}
+.leaderboard-page main {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: clamp(16px, 2.8vw, 44px);
+  gap: 18px;
+}
+.leaderboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.leaderboard-page h1 {
+  margin: 0;
+  color: #fffae7;
+  font: bold clamp(40px, 5vw, 68px)/1.08 Georgia, serif;
+  letter-spacing: -.045em;
+}
+.aquarium-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 6px;
+  color: #91e5d8;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.aquarium-brand::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, white, #ffdcc6 36%, #c79295 74%, #976c7a);
+}
+
+
+.leaderboard-caption, .leaderboard-caption div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+.leaderboard-caption {
+  justify-content: space-between;
+  font-size: 14px;
+  color: #b6d7da;
+}
+.leaderboard-caption strong { color: #effaf6; }
+.leaderboard-caption span { padding-left: 16px; border-left: 1px solid #547781; }
+#leaderboard-status { margin: 0; }
+#leaderboard-tank {
+  position: relative;
+  flex: 1;
+  min-height: 350px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 22px;
+  border: 2px solid #72c8c5;
+  box-shadow: 0 0 0 4px #021e2b, 0 12px 30px #00182280;
+  background-color: #098fa8;
+  background-image: linear-gradient(180deg, #c8ffef18, #00587124 37%, #00345640 65%, transparent 98%),
+                    url('/static/sanctuary-reef.png');
+  background-size: 100% 100%, cover;
+  background-position: center, center bottom;
+  background-repeat: no-repeat;
+}
+.sanctuary-light, .sanctuary-shallows {
+  position: absolute;
+  pointer-events: none;
+}
+.sanctuary-light {
+  inset: 0 -6% 24%;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 18%, #e5ffed28 21%, transparent 24% 32%, #d6fffb1a 34%, transparent 40%);
+  mask-image: linear-gradient(black, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sanctuary-light { animation: sanctuary-sun 13s ease-in-out infinite alternate; }
+  @keyframes sanctuary-sun { to { transform: translateX(4%); opacity: .5; } }
+}
+/* A low sand lip in front of the swimmers, below their upright name tags. */
+.sanctuary-shallows {
+  inset: auto 0 0;
+  height: 26px;
+  background:
+    radial-gradient(circle at 8% 69%, #fffbed 0 2px, #f5c9bc 4px, #ab7778 6px, transparent 7px),
+    radial-gradient(circle at 9% 78%, #fffbe2 0 1px, #deac93 3px, transparent 4px),
+    radial-gradient(ellipse 45% 100% at 2% 125%, #dba052, #ffe5a3 95%, transparent 100%),
+    radial-gradient(ellipse 38% 90% at 98% 135%, #d99b4c, #ffe1a0 95%, transparent 100%);
+}
+#leaderboard-fish {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#leaderboard-fish li {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100px;
+  height: 60px;
+}
+#leaderboard-fish .fish-score-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: max-content;
+  max-width: 214px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+#leaderboard-fish li:first-child .fish-score-tag { background: #ffedac; border-color: #facc57; }
+#leaderboard-fish li.is-arriving .fish-score-tag { visibility: hidden; }
+#leaderboard-fish li:is(.is-arriving, .is-released) { z-index: 2; }
+#leaderboard-fish li:is(.is-released, .new-best) .fish-score-tag {
+  outline: 3px solid #ffdc68;
+  box-shadow: 0 2px 10px #104a6780;
+}
+#leaderboard-fish .new-best .fish-score-tag::after {
+  content: "★ Personal best!";
+  display: block;
+  font-size: 12px;
+  color: #744810;
+}
+#leaderboard-fish .is-released::after {
+  content: "";
+  position: absolute;
+  inset: 15% -12px 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 70%, #dbffff66 3px, white 4px, transparent 5px),
+    radial-gradient(circle at 17% 36%, #dbffff66 2px, white 3px, transparent 4px),
+    radial-gradient(circle at 90% 62%, #dbffff66 4px, white 5px, transparent 6px),
+    radial-gradient(circle at 97% 28%, #dbffff66 2px, white 3px, transparent 4px);
+  animation: release-bubbles .65s ease-out both;
+}
+@keyframes release-bubbles {
+  from { transform: translateY(8px) scale(.8); }
+  to { transform: translateY(-18px) scale(1.1); opacity: 0; }
+}
+#leaderboard-fish img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px #002b47a3);
+}
+#leaderboard-effects { position: absolute; inset: 0; pointer-events: none; }
+.leaderboard-hawk, .leaderboard-pellet { position: absolute; inset: 0 auto auto 0; }
+.leaderboard-hawk { width: 145px; }
+.leaderboard-pellet {
+  width: 9px;
+  height: 9px;
+  border: 1px solid #fff2b7;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #fff5bf, #f3a63d 75%);
+  box-shadow: 0 0 6px #ffd959a6;
+}
+@media (prefers-reduced-motion: reduce) {
+  #leaderboard-fish {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
+    padding: 16px 16px 32px;
+  }
+  #leaderboard-fish li {
+    position: static;
+    display: grid;
+    justify-items: center;
+    width: auto;
+    height: auto;
+    padding: 10px;
+    gap: 8px;
+    border-radius: 12px;
+    background: #a9dcfa24;
+    transform: none !important;
+  }
+  #leaderboard-fish .fish-score-tag {
+    position: static;
+    width: auto;
+    max-width: 100%;
+    transform: none;
+  }
+  #leaderboard-fish img { width: 100px; height: 60px; }
+  #leaderboard-fish li.is-fed { outline: 2px solid #fde047; }
+  #leaderboard-effects { display: none; }
+}
+[data-hub-connect], .fish-hub-status { overflow-wrap: anywhere; }
+.fish-hub-status { display: block; margin: .5rem 0; font-size: .8rem; line-height: 1.5; }
+.queue-hub { border-top: 1px solid #d3e8df; margin-top: .6rem; padding-top: .6rem; }
+.scan-bubbles { display: flex; align-items: end; justify-content: center; gap: .4rem; height: 2rem; }
+    .scan-bubbles span {
+      width: .85rem; height: .85rem; border: 2px solid #1689a0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, white 12%, #bdf2f8 24%, #63d4e7);
+      animation: scan-bubble 1.25s ease-in-out infinite alternate;
+    }
+    .scan-bubbles span:nth-child(2) { width: 1.2rem; height: 1.2rem; animation-delay: .2s; }
+    .scan-bubbles span:nth-child(3) { animation-delay: .4s; }
+    @keyframes scan-bubble { to { transform: translateY(-.65rem); } }
+    @media (prefers-reduced-motion: reduce) { .scan-bubbles span { animation: none; } }
+
+/* Shared ocean palette and controls */
+:root {
+  --navy: #10364b;
+  --muted: #405e67;
+  --turquoise: #14bdc3;
+  --seafoam: #d6f6ed;
+  --sand: #fff8e8;
+  --gold: #ffca53;
+  --edge: #87b6b3;
+  --card-shadow: 0 5px 0 #124c5610, 0 12px 30px #124c560c;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--navy);
+  font: 1rem/1.5 system-ui, sans-serif;
+  background: linear-gradient(135deg, var(--seafoam), #effaf6 52%, #faefcf);
+}
+.display-heading, .leaderboard-page h1 {
+  font-family: Georgia, serif;
+  font-weight: bold;
+  line-height: 1.07;
+  letter-spacing: -.045em;
+}
+button, .action-link {
+  --action-fill: linear-gradient(#fcfffb, #ceefe8);
+  --action-edge: #6ca6a7;
+  --action-base: #629697;
+  padding: .65em 1.2em;
+  border: 1px solid var(--action-edge);
+  border-radius: 999px;
+  color: var(--navy);
+  background: var(--action-fill);
+  box-shadow: inset 0 2px 0 #ffffff99, 0 3px 0 var(--action-base);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.action-primary {
+  --action-fill: linear-gradient(#ffeaa1, var(--gold));
+  --action-edge: #c99435;
+  --action-base: #9e7228;
+  padding: .8em 1.5em;
+}
+.action-quiet {
+  --action-fill: transparent;
+  --action-edge: transparent;
+  --action-base: transparent;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+button:enabled:hover, .action-link:hover {
+  border-color: var(--navy);
+  box-shadow: 0 3px 0 var(--action-base), inset 0 0 0 1px var(--navy);
+}
+button:enabled:active, .action-link:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 3px #10364b45;
+}
+button:disabled, :is(input, select):disabled {
+  background: #e1e7e2;
+  border-color: #aebdb8;
+  color: #526662;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+input, select {
+  max-width: 100%;
+  padding: .55rem;
+  border: 1px solid var(--edge);
+  border-radius: .55rem;
+  color: var(--navy);
+  background-color: #fffefa;
+  font: inherit;
+}
+input[type="checkbox"] { accent-color: var(--navy); }
+:is(input, select):enabled:hover { border-color: var(--navy); }
+:is(button, a, input, select):focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px white;
+}
+.card, .controller-panel, .motor-card {
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: var(--sand);
+  box-shadow: var(--card-shadow);
+}
+[role="status"] { font-size: .9rem; line-height: 1.5; }
+[role="alert"]:not(:empty) {
+  padding: .65rem .9rem;
+  border-left: 4px solid #aa512d;
+  background: #ffeadc;
+  color: #763518;
+}
+[role="alert"]:empty { margin: 0; }
+
+/* Camera and queue */
+.camera-header, .camera-main { max-width: 1100px; margin-inline: auto; }
+.camera-header {
+  margin-top: clamp(12px, 2vw, 28px);
+  padding: clamp(22px, 4vw, 46px);
+  border-radius: 24px;
+  background: linear-gradient(90deg, #083449 12%, #083449e6 44%, #0834490d 90%),
+              url('/static/sanctuary-reef.png') center 64% / cover;
+  color: var(--sand);
+}
+.camera-header h1 { margin: 0; font-size: clamp(40px, 5vw, 68px); }
+.camera-header p { margin: .6rem 0 .2rem; }
+#mode { color: var(--seafoam); }
+.camera-main { display: grid; gap: 20px; padding-block: 20px 40px; }
+#camera-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(290px, 1fr);
+  overflow: hidden;
+  border: 2px solid var(--edge);
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--turquoise), var(--seafoam) 80%);
+  box-shadow: var(--card-shadow);
+}
+#video { display: block; width: 100%; height: 100%; min-height: clamp(290px, 32vw, 390px); background: #092938; object-fit: contain; }
+.capture-tools, .queue-panel { padding: clamp(18px, 2.4vw, 32px); }
+.capture-tools { align-self: center; }
+.capture-tools h2 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.5rem); }
+.crew-steps {
+  counter-reset: step;
+  list-style: none;
+  margin: 1.1rem 0 1.4rem;
+  padding: 0;
+}
+.crew-steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: .48rem 0;
+  font-size: .95rem;
+  font-weight: 650;
+}
+.crew-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--sand);
+  font-size: .8rem;
+}
+.crew-steps small { color: var(--navy); font-size: .75rem; font-weight: 500; }
+.capture-tools p { max-width: 36ch; margin: 1rem 0 0; }
+.queue-panel h2 { margin: 0; font-size: 2.1rem; }
+#count {
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 99px;
+  padding: .3em .7em;
+  font: 700 .85rem/1.3 system-ui, sans-serif;
+  letter-spacing: normal;
+  background: var(--seafoam);
+}
+#slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 14px;
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 24px;
+}
+.slot { min-width: 0; align-self: start; padding: 12px; background: #fffdf5; box-shadow: var(--card-shadow); }
+.slot-heading { display: flex; justify-content: space-between; align-items: center; gap: .4rem; margin-bottom: .65rem; }
+.slot-badge { padding: .2rem .55rem; border-radius: 99px; background: #e2eae5; font-size: .72rem; font-weight: 700; }
+.slot-tank {
+  display: grid;
+  place-items: center;
+  height: 158px;
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: radial-gradient(ellipse 65% 12% at 25% 102%, #efd597 98%, transparent),
+              linear-gradient(155deg, #ecfff5, #a0e7dc 58%, #70caca);
+  box-shadow: inset 0 2px 0 #ffffffa6;
+}
+.slot-tank p { display: grid; justify-items: center; gap: .65rem; text-align: center; margin: 0; font-size: .9rem; }
+.slot-tank img { display: block; width: 100%; height: 136px; object-fit: contain; }
+.slot[data-state="empty"] .slot-tank { border-style: dashed; background: linear-gradient(#f5fffb, #dceee5); }
+.slot[data-state="preparing"] .slot-badge { background: #c5eff6; }
+.slot[data-state="ready"] .slot-badge { background: var(--gold); }
+.slot[data-state="failed"] .slot-badge { color: #702d18; background: #ffdbbc; }
+.slot[data-state="failed"] .slot-tank { color: #702d18; border-color: #c78262; background: #fff1dd; }
+.slot[data-state="failed"] .slot-tank p::before {
+  content: "!";
+  width: 1.8em;
+  border-radius: 50%;
+  background: #924728;
+  color: white;
+  font-weight: bold;
+  line-height: 1.8;
+}
+#add-slot-control { align-self: center; justify-self: center; }
+.queue-panel > p:last-child { max-width: 82ch; margin-bottom: 0; font-size: .9rem; color: var(--muted); }
+@media (max-width: 1140px) {
+  .camera-header, .camera-main { margin-inline: clamp(12px, 2vw, 24px); }
+}
+@media (max-width: 650px) {
+  #camera-panel { grid-template-columns: 1fr; }
+  #video { min-height: 0; height: auto; aspect-ratio: 4 / 3; }
+  .camera-header { background-image: linear-gradient(90deg, #083449ef, #0834499e), url('/static/sanctuary-reef.png'); }
+}
+
+/* Centered game prompts leave the reef visible around the panel. */
+#sea:not(.heaven) #game-overlay {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 570px;
+  padding: 28px 36px;
+  border: 2px solid #fffdf1;
+  border-radius: 24px;
+  background: var(--sand);
+  box-shadow: 0 0 0 100vmax #07354b55, 0 12px 30px #06394d45;
+  backdrop-filter: none;
+}
+#game-overlay .eyebrow { color: #24656b; margin: 0; }
+#game-overlay p:not(.eyebrow) { margin: .4rem auto .8rem; line-height: 1.5; }
+#game-overlay button { margin: 6px; }
+#game-overlay .action-primary { font-size: 1.15rem; }
+#sea.heaven #camera-btn { color: var(--sand); }
+#sea.heaven #camera-btn:hover { border-color: var(--sand); }
+.controller-panel { margin-top: 16px; padding: 20px; }
+.motor-card { background: #fffdf5; box-shadow: none; }
+#hub-status { border-radius: 12px; padding: .4rem .8rem; background: var(--seafoam); }
+#heaven-lanes li:first-child .heaven-rank,
+#leaderboard-fish li:first-child .fish-score-tag { background: var(--gold); color: var(--navy); }
+.leaderboard-page { background: radial-gradient(ellipse at 10% 0, #175d65, transparent 60%), var(--navy); }
+.leaderboard-page h1 { color: var(--sand); }

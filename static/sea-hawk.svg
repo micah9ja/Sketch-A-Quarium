@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-88 -40 176 82">
+  <!-- Sea Hawk shapes adapted from Ocean_Adventures/aquarium.html. -->
+  <g>
+    <path fill="#5c3a21" d="M-10 0Q-55 -25 -85 -5Q-50 18 -10 8ZM10 0Q55 -25 85 -5Q50 18 10 8Z"/>
+    <animateTransform attributeName="transform" type="scale" values="1 .6; 1 1.65; 1 .6" dur=".35s" repeatCount="indefinite"/>
+  </g>
+  <ellipse cy="4" rx="26" ry="16" fill="#7c5333"/>
+  <circle cx="22" cy="-4" r="13" fill="#fff"/>
+  <path d="m33 -6 13 6 -14 4Z" fill="#fbbf24"/>
+  <circle cx="25" cy="-6" r="3" fill="#0f172a"/>
+  <path d="m-8 18 -4 12m20 -12 4 12" fill="none" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

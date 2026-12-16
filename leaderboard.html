@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fish Heaven | Sketch A Quarium</title>
+  <link rel="stylesheet" href="/static/game.css">
+  <script src="/static/leaderboard.js" defer></script>
+</head>
+<body class="leaderboard-page">
+  <main>
+    <header class="leaderboard-header">
+      <div>
+        <p class="aquarium-brand">Sketch A Quarium</p>
+        <h1 class="display-heading">Fish Heaven</h1>
+      </div>
+      <button class="action-primary" id="feed-fish" type="button" disabled>Feed fish</button>
+    </header>
+    <div id="leaderboard-tank">
+      <div class="sanctuary-light" aria-hidden="true"></div>
+      <ol id="leaderboard-fish" aria-label="Fish ranked by score" role="list"></ol>
+      <div id="leaderboard-effects" aria-hidden="true"></div>
+      <div class="sanctuary-shallows" aria-hidden="true"></div>
+    </div>
+    <footer class="leaderboard-caption">
+      <div><strong>Live leaderboard</strong><span>Best score for each fish</span></div>
+      <p id="leaderboard-status" role="status">Connecting to the aquarium…</p>
+    </footer>
+  </main>
+</body>
+</html>
